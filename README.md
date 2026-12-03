@@ -18,7 +18,6 @@
 ```
 todo-app/
 ├── app.py              # backend ทั้งหมด (FastAPI routes + เรียก Supabase)
-├── schema.sql          # สร้างตารางใน Supabase
 ├── requirements.txt
 ├── .env.example        # ตัวอย่างค่า config
 └── templates/
@@ -38,10 +37,9 @@ Browser --(form POST / GET)--> FastAPI (app.py) --(supabase-py)--> Supabase (Pos
 
 ## ตั้งค่า Supabase (ต้องใช้ 2 ค่า: URL + key)
 1. สร้างโปรเจกต์ที่ https://supabase.com
-2. SQL Editor → วางโค้ดจาก `schema.sql` → Run
-3. คัดลอก `Project URL` (ปุ่ม Connect หรือ Project Settings → Data API)
+2. คัดลอก `Project URL` (ปุ่ม Connect หรือ Project Settings → Data API)
    และ **secret key** `sb_secret_...` (Project Settings → API Keys)
-4. ใส่ใน `.env` (ดูตัวอย่างใน `.env.example`)
+3. ใส่ใน `.env` (ดูตัวอย่างใน `.env.example`)
 
 ## รันในเครื่อง
 ```powershell
