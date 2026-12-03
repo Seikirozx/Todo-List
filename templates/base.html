@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo List</title>
+  <!-- ไอคอนบนแท็บเบราว์เซอร์ (ใช้ emoji แทนไฟล์รูป จะได้ไม่ต้องมีไฟล์ favicon.ico) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <style>
+    /* ===== สีหลักจาก Figma ===== */
+    :root {
+      --gold: #c9a13b;      /* หัวข้อ Dashboard / เข้าสู่ระบบ */
+      --gray: #d9d9d9;      /* การ์ด login, ช่องกรอกหน้า dashboard */
+      --light: #f7f7f8;     /* ช่องกรอกหน้า login */
+      --black: #000;        /* การ์ดสถิติ, ปุ่ม, แถบค้นหา */
+      --red: #d93526;       /* งานเลยกำหนด */
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: #000;
+      font-family: "Noto Sans Thai", "Leelawadee UI", "Segoe UI", sans-serif;
+      font-size: 18px;
+    }
+    a { color: inherit; }
+
+    /* ===== แถบด้านบน ===== */
+    .topbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gray);
+      padding: 6px 12px;
+      font-size: 22px;
+      text-decoration: none;
+    }
+    .logo svg { width: 24px; height: 24px; }
+    .user-menu { display: flex; gap: 16px; align-items: center; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 0 32px 60px; }
+
+    /* ===== ข้อความแจ้งเตือน (flash) ===== */
+    .message {
+      background: var(--light);
+      border-left: 4px solid var(--gold);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    /* ===== ปุ่ม / ช่องกรอก ทั่วไป ===== */
+    input, select, button { font: inherit; }
+    .btn {
+      background: var(--black);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 32px;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: .8; }
+  </style>
+  {% block style %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="logo">
+      Todo List
+      <!-- ไอคอนรายการ (เหมือนใน Figma) -->
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 5l1.5 1.5L7 4"/><path d="M3 12l1.5 1.5L7 11"/><circle cx="5" cy="19" r="1"/>
+        <path d="M11 5h10M11 12h10M11 19h10"/>
+      </svg>
+    </a>
+    {% if user %}
+      <div class="user-menu">
+        <span>👤 {{ user }}</span>
+        <a href="/logout">Logout</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <main>
+    {% if message %}
+      <div class="message">{{ message }}</div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block style %}
+<style>
+  .auth-card {
+    max-width: 480px;
+    margin: 8vh auto 0;   /* ดันลงมาจากด้านบน ~8% ของความสูงจอ */
+    background: var(--gray);
+    border-radius: 20px;
+    padding: 36px 40px 28px;
+  }
+  .auth-card h2 {
+    margin: 0 0 32px;
+    text-align: center;
+    color: var(--gold);
+    font-size: 26px;
+    font-weight: normal;
+  }
+  .auth-card input {
+    display: block;
+    width: 100%;
+    margin-bottom: 22px;
+    padding: 12px 14px;
+    background: var(--light);
+    border: none;
+    border-radius: 4px;
+  }
+  .auth-card .submit {
+    display: block;
+    margin: 8px auto 28px;
+    padding: 8px 32px;
+    background: var(--light);
+    border: none;
+    cursor: pointer;
+  }
+  .auth-card .submit:hover { background: #fff; }
+  .auth-card p { margin: 0; font-size: 16px; }
+  .auth-card p a { text-decoration: none; }
+  .auth-card p a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h2>{{ "สมัครสมาชิก" if mode == "register" else "เข้าสู่ระบบ" }}</h2>
+
+  <form method="post" action="/{{ mode }}">
+    <input name="username" placeholder="Username" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button type="submit" class="submit">{{ "Sign up" if mode == "register" else "Login" }}</button>
+  </form>
+
+  {% if mode == "register" %}
+    <p>มีสมาชิกแล้ว? <a href="/login">เข้าสู่ระบบ</a></p>
+  {% else %}
+    <p>ยังไม่มีบัญชี? <a href="/register">สมัครสมาชิก</a></p>
+  {% endif %}
+</div>
+{% endblock %}

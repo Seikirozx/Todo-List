@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block style %}
+<style>
+  h3 { font-size: 20px; font-weight: normal; margin: 36px 0 16px; }
+  h3.gold { color: var(--gold); font-size: 26px; }
+
+  /* ===== Dashboard: การ์ดดำ 5 ใบ ===== */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .stat {
+    background: var(--black);
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px 8px;
+    text-align: center;
+  }
+  .stat strong { display: block; font-size: 34px; font-weight: normal; margin-bottom: 4px; }
+  .stat.overdue strong { color: #ff6b5b; }
+
+  /* ===== ฟอร์มเพิ่มงาน: ช่องเทา 2 คอลัมน์ ===== */
+  .add-form .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; padding: 0 16px; }
+  .add-form input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--gray);
+    border: none;
+    border-radius: 8px;
+  }
+  .add-form .btn { display: block; margin: 24px auto 0; }
+
+  /* ===== แถบค้นหา/กรอง: แถบดำ 3 ช่อง ===== */
+  .filter-bar {
+    display: grid;
+    /* ค้นหา(กว้าง) | สถานะ | หมวดหมู่ | กำหนดส่ง | งานของ | ล้าง */
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+    background: var(--black);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .filter-bar input, .filter-bar select {
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-left: 1px solid #555;
+    padding: 12px 12px;
+    text-align: center;
+    text-align-last: center;  /* จัดกลางข้อความใน select */
+  }
+  .filter-bar > :first-child { border-left: none; }
+  .filter-bar .clear {
+    color: #fff;
+    text-decoration: none;
+    border-left: 1px solid #555;
+    padding: 12px 18px;
+    white-space: nowrap;
+  }
+  .filter-bar .clear:hover { background: #333; }
+  .filter-bar input::placeholder { color: #fff; }
+  .filter-bar select option { color: #000; }
+
+  /* ===== ตารางงาน ===== */
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { font-weight: normal; text-align: left; padding: 12px 8px; border-bottom: 1px solid #999; }
+  td { padding: 14px 8px; border-bottom: 1px solid #eee; }
+  td.overdue { color: var(--red); font-weight: bold; }
+  td form { margin: 0; }
+  td select { border: 1px solid var(--gray); border-radius: 6px; padding: 6px 8px; background: #fff; }
+  .btn-delete {
+    background: none;
+    border: 1px solid var(--gray);
+    border-radius: 6px;
+    padding: 6px 16px;
+    cursor: pointer;
+  }
+  .btn-delete:hover { border-color: var(--red); color: var(--red); }
+
+  /* ===== จอมือถือ ===== */
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .add-form .grid, .filter-bar { grid-template-columns: 1fr; }
+    .filter-bar input, .filter-bar select, .filter-bar .clear {
+      border-left: none; border-top: 1px solid #555; padding: 8px; text-align: center;
+    }
+    .table-wrap { overflow-x: auto; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===================== Dashboard ===================== -->
+<h3 class="gold">Dashboard</h3>
+<div class="stats">
+  <div class="stat"><strong>{{ stats.total }}</strong>ทั้งหมด</div>
+  <div class="stat"><strong>{{ stats.pending }}</strong>Pending</div>
+  <div class="stat"><strong>{{ stats.in_progress }}</strong>In Progress</div>
+  <div class="stat"><strong>{{ stats.completed }}</strong>Complete</div>
+  <div class="stat overdue"><strong>{{ stats.overdue }}</strong>เลยกำหนด</div>
+</div>
+
+<!-- ===================== เพิ่มงาน ===================== -->
+<h3>เพิ่มงาน</h3>
+<form method="post" action="/tasks" class="add-form">
+  <div class="grid">
+    <input name="title" placeholder="ชื่องาน" required>
+    <input name="category" placeholder="หมวดหมู่" list="category-list">
+    <input name="due_date" type="datetime-local">
+    <input name="tags" placeholder="Tag ผู้เกี่ยวข้อง (username คั่นด้วย ,)">
+  </div>
+  <button type="submit" class="btn">+เพิ่มงาน</button>
+</form>
+<datalist id="category-list">
+  {% for c in categories %}<option value="{{ c }}">{% endfor %}
+</datalist>
+
+<!-- ===================== ค้นหา / กรอง ===================== -->
+<h3>รายการงาน</h3>
+<!-- ไม่มีปุ่ม "กรอง" ตามแบบ: ช่องค้นหากด Enter, dropdown เลือกแล้วกรองทันที -->
+<form method="get" action="/" class="filter-bar" role="search">
+  <input name="q" placeholder="ค้นหาชื่องาน" value="{{ filters.q }}">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">สถานะ</option>
+    {% for s in statuses %}
+      <option value="{{ s }}" {{ "selected" if s == filters.status }}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <select name="category" onchange="this.form.submit()">
+    <option value="">หมวดหมู่</option>
+    {% for c in categories %}
+      <option value="{{ c }}" {{ "selected" if c == filters.category }}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="due" onchange="this.form.submit()">
+    {% for value, label in [("", "กำหนดส่ง"), ("overdue", "เลยกำหนด"), ("today", "วันนี้"),
+                            ("week", "7 วันข้างหน้า"), ("none", "ไม่มีกำหนด")] %}
+      <option value="{{ value }}" {{ "selected" if value == filters.due }}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="owner" onchange="this.form.submit()">
+    {% for value, label in [("", "งานทั้งหมด"), ("mine", "งานของฉัน"), ("tagged", "ถูกแท็ก")] %}
+      <option value="{{ value }}" {{ "selected" if value == filters.owner }}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <!-- ล้างตัวกรอง = กลับไปหน้า / แบบไม่มี query string -->
+  <a href="/" class="clear" title="ล้างตัวกรอง">✕ ล้าง</a>
+</form>
+
+<!-- ===================== ตารางงาน ===================== -->
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>งาน</th><th>หมวดหมู่</th><th>กำหนดส่ง</th><th>แท็ก</th><th>เจ้าของ</th><th>สถานะ</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for t in tasks %}
+    {% set is_owner = (t.user_id == user_id) %}
+    <tr>
+      <td>{{ t.title }}</td>
+      <td>{{ t.category }}</td>
+      <td class="{{ 'overdue' if t.due_date and t.due_date < now and t.status != 'completed' }}">
+        {# Supabase ส่งมาเป็น 2026-12-31T17:00:00 -> ตัดให้เหลือ 2026-12-31 17:00 #}
+        {{ t.due_date[:16].replace("T", " ") if t.due_date else "-" }}
+      </td>
+      <td>{{ t.tags | join(", ") or "-" }}</td>
+      <td>{{ "ฉัน" if is_owner else t.users.username }}</td>
+      <td>
+        {% if is_owner %}
+          <!-- เปลี่ยน dropdown แล้วส่งฟอร์มทันที -->
+          <form method="post" action="/tasks/{{ t.id }}/status">
+            <select name="status" onchange="this.form.submit()">
+              {% for s in statuses %}
+                <option value="{{ s }}" {{ "selected" if s == t.status }}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        {% else %}
+          {{ t.status }}
+        {% endif %}
+      </td>
+      <td>
+        {% if is_owner %}
+          <form method="post" action="/tasks/{{ t.id }}/delete"
+                onsubmit="return confirm('ลบงานนี้?')">
+            <button class="btn-delete">ลบ</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">ยังไม่มีงาน</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

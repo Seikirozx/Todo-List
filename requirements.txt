@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+jinja2
+python-multipart   # lets FastAPI read <form> data
+itsdangerous       # needed by SessionMiddleware
+supabase
+python-dotenv
+tzdata             # timezone data (needed on Windows)
