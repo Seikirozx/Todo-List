@@ -1,19 +1,3 @@
-"""
-To-Do List App (FastAPI + Supabase) - เวอร์ชันเบื้องต้น
-
-ฟีเจอร์ตามโจทย์ข้อ 3:
-- ผู้ใช้แต่ละคนมีรายการงานของตัวเอง (สมัคร / ล็อกอิน)
-- แบ่งหมวดหมู่ (category)
-- เพิ่ม / ลบงาน
-- ตั้งสถานะ: pending / in_progress / completed
-- แท็กผู้ที่เกี่ยวข้อง (ใส่ username คั่นด้วย ,)
-- ค้นหา + กรองงาน (คำค้น, สถานะ, หมวดหมู่, กำหนดส่ง, ของฉัน/ถูกแท็ก)
-- Dashboard สรุปจำนวนงาน
-- กำหนดวัน-เวลาครบกำหนด (due date)
-
-ก่อนรัน: สร้างตารางใน Supabase ด้วย schema.sql แล้วใส่ค่าใน .env (ดู .env.example)
-รัน:  uvicorn app:app --reload   แล้วเปิด http://127.0.0.1:8000
-"""
 import hashlib
 import os
 import re
@@ -42,9 +26,7 @@ STATUSES = ["pending", "in_progress", "completed"]
 TZ = ZoneInfo("Asia/Bangkok")  # ใช้เวลาไทยตอนเช็กงานเลยกำหนด (server อาจอยู่ต่างประเทศ)
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 def hash_password(password: str) -> str:
     """เข้ารหัส password ด้วย PBKDF2 (มีใน Python อยู่แล้ว) เก็บเป็น 'salt$hash'"""
     salt = secrets.token_hex(16)
@@ -75,9 +57,7 @@ def render(request: Request, name: str, **context):
     return templates.TemplateResponse(request, name, context)
 
 
-# ---------------------------------------------------------------------------
 # Auth
-# ---------------------------------------------------------------------------
 @app.get("/register")
 def register_page(request: Request):
     return render(request, "auth.html", mode="register")
@@ -87,7 +67,7 @@ def register_page(request: Request):
 def register(request: Request, username: str = Form(...), password: str = Form(...)):
     username = username.strip()
 
-    # จำกัดให้ใช้แค่ a-z 0-9 _ เพราะเอาไปใช้เป็นแท็ก และใส่ใน filter ของ Supabase
+    # ใช้แค่ a-z 0-9 _ เพราะเอาไปใช้เป็นแท็ก และใส่ใน filter ของ Supabase
     if not re.fullmatch(r"[A-Za-z0-9_]{3,30}", username):
         flash(request, "username ต้องเป็น a-z, 0-9 หรือ _ ยาว 3-30 ตัว")
         return redirect("/register")
@@ -130,9 +110,7 @@ def logout(request: Request):
     return redirect("/login")
 
 
-# ---------------------------------------------------------------------------
 # Tasks
-# ---------------------------------------------------------------------------
 @app.get("/")
 def index(
     request: Request,
@@ -147,7 +125,7 @@ def index(
         return redirect("/login")
     username = request.session["username"]
 
-    # เวลาตอนนี้ (เวลาไทย) ในรูปแบบเดียวกับที่ Supabase เก็บ เช่น 2026-12-03T14:30:00
+    # เวลาตอนนี้ (เวลาไทย) ในรูปแบบเดียวกับที่ Supabase เก็บ 
     now_dt = datetime.now(TZ).replace(tzinfo=None)
     fmt = "%Y-%m-%dT%H:%M:%S"
     now = now_dt.strftime(fmt)
